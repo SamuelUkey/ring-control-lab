@@ -1,5 +1,13 @@
 # Devlog
 
+## Day 2 - 3D hardware explorer
+
+- Added `hardware.html`, `hardware.css`, `hardware.js`: a Three.js exploded model of the V1 ring concept.
+- Modelled 11 components procedurally (no external assets): shell, flex PCB, nRF52840, BMI270, LRA haptic, LED, 3 touch pads, 40 mAh battery, Qi coil, antenna, arm button.
+- Added orbit/zoom, exploded view, auto-rotate, label toggle, hover highlighting and click-to-inspect with specs, prototype shortcuts and BOM costs.
+- Model is a design render, not CAD; dimensions are targets from the engineering notes.
+- Shared navigation added between the interaction page and the hardware page.
+
 ## Day 1 - scaffold
 
 - Created static site: `index.html`, `style.css`, `app.js`.

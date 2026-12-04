@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ring Hardware Explorer — Ring Control Lab</title>
+  <meta name="description" content="Interactive 3D breakdown of every component in the Universal Smart Ring concept: MCU, IMU, touch pads, haptics, battery, Qi charging, antenna and more." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="hardware.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand brand-link" href="./index.html">
+      <div class="logo">◉</div>
+      <div>
+        <h1>Ring Control Lab</h1>
+        <p>Hardware explorer · every component in the V1 ring concept</p>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="./index.html">Interaction</a>
+      <a href="./hardware.html" class="active">Hardware 3D</a>
+    </nav>
+    <div class="pills">
+      <span class="pill">V1 concept · 11 parts</span>
+    </div>
+  </header>
+
+  <main class="hw-layout">
+    <aside class="panel hw-list">
+      <div class="panel-head">
+        <div>
+          <h2>Components</h2>
+          <p>Bill of materials · click to inspect</p>
+        </div>
+      </div>
+      <ol class="part-list" id="part-list"></ol>
+      <div class="bom-total">
+        <span>Prototype BOM</span>
+        <strong id="bom-total">$0</strong>
+      </div>
+    </aside>
+
+    <section class="hw-stage" aria-label="3D hardware viewer">
+      <div id="viewport"></div>
+      <div class="stage-toolbar">
+        <button class="tool-btn" id="btn-explode" aria-pressed="false">Exploded view</button>
+        <button class="tool-btn active" id="btn-labels" aria-pressed="true">Labels</button>
+        <button class="tool-btn" id="btn-rotate" aria-pressed="false">Auto-rotate</button>
+        <button class="tool-btn" id="btn-reset">Reset</button>
+      </div>
+      <div class="stage-foot">
+        <span id="hover-label">Hover a component</span>
+        <span class="stage-hint">Drag to orbit · scroll to zoom · click to inspect</span>
+      </div>
+      <noscript><p class="gl-error">This viewer needs JavaScript and WebGL.</p></noscript>
+    </section>
+
+    <aside class="panel hw-info" id="info" aria-live="polite"></aside>
+  </main>
+
+  <script type="module" src="./hardware.js"></script>
+</body>
+</html>

@@ -4,9 +4,11 @@
 
 **Live demo:** https://samuelukey.github.io/ring-control-lab/
 
-> **What this is:** an interaction prototype. It simulates the control model of a wearable ring in the browser so the gestures, touch layout, and device switching can be tested without hardware.
+**3D hardware explorer:** https://samuelukey.github.io/ring-control-lab/hardware.html
+
+> **What this is:** an interaction prototype plus an interactive 3D breakdown of the hardware concept. It shows how the ring would be controlled and what the V1 electronics would contain, so the design can be reviewed without building it yet.
 >
-> **What this is not:** a hardware simulation, an emulator, or a claim that a real ring has been built. The firmware, RF design, battery, and mechanical work are documented as engineering notes below.
+> **What this is not:** a hardware simulation, an emulator, or a claim that a real ring has been built. The 3D model is a design render with simplified parts, not CAD. The firmware, RF design, battery, and mechanical work are documented as engineering notes below.
 
 ## Demo
 
@@ -14,19 +16,42 @@ _Add a 20-30 second GIF here: cursor moving, clicking a target, switching mode, 
 
 ## Features
 
+- **3D hardware explorer** — every proposed component modelled in Three.js: orbit, zoom, exploded view, clickable parts with specs and prototype alternatives.
 - **Virtual air mouse** — mouse movement becomes cursor velocity, with dead zone, smoothing, and still detection.
 - **Three touch zones** — left click, right click, drag/lock, with haptic pulses on supported devices.
 - **Mode switching** — Air Mouse and Gesture modes with a visible state machine.
 - **Device switching** — simulated BLE bonding flow across Windows, Android, and Android TV.
 - **Gesture Lab** — draw a gesture, save it as a template, and classify new gestures with DTW.
 - **Target practice** — four on-screen targets that light up when clicked, with hit counting.
-- **No dependencies** — plain HTML, CSS, and JavaScript. No build step.
+- **No dependencies** — plain HTML, CSS, and JavaScript for the interaction page. The 3D page loads Three.js from a CDN. No build step.
+
+## Hardware explorer (3D)
+
+`hardware.html` is an interactive exploded model of the V1 ring concept. Drag to orbit, scroll to zoom, click any part or list entry to inspect it, and use **Exploded view** to separate the layers.
+
+| # | Component | Proposed part | Why |
+|---|---|---|---|
+| 01 | Outer shell | PA12 nylon / titanium | Protection, fit, tactile landmark |
+| 02 | Flex-rigid PCB | 4-layer polyimide | Carries and connects everything |
+| 03 | MCU | Nordic nRF52840 | BLE 5.0 HID, sensor fusion, inference |
+| 04 | IMU | Bosch BMI270 | Angular velocity for the air mouse |
+| 05 | Haptic actuator | LRA + DRV2605L | Click and mode feedback |
+| 06 | Status LED | SK6812 mini | Pairing, charging, mode state |
+| 07 | Touch zones ×3 | Capacitive pads | Left / right click and drag-lock |
+| 08 | Battery | 40 mAh curved LiPo | ~6 h active, 2–3 days standby |
+| 09 | Qi charging | Coil + BQ51013B | Charge with no connector |
+| 10 | BLE antenna | 2.4 GHz chip antenna | Radio link, metal keep-out |
+| 11 | Arm button | Tactile switch | Prevents accidental cursor movement |
+
+Estimated prototype BOM: **$33.20** in single quantities (excluding assembly, shipping and tools).
+
+**Honesty note:** this is a design render, not CAD and not a built device. Dimensions are targets, parts are simplified for legibility, and the real prototype will differ.
 
 ## Run locally
 
 Just open `index.html` in a browser.
 
-Or serve it:
+The 3D page (`hardware.html`) loads Three.js from a CDN, so it needs an internet connection. If your browser blocks ES modules from `file://`, serve the folder instead:
 
 ```bash
 python -m http.server 8000
@@ -80,15 +105,16 @@ These are the real constraints behind the concept, included so this repo shows e
 - [x] Three touch zones and drag
 - [x] Mode and device switching
 - [x] Gesture templates with DTW
+- [x] 3D hardware explorer with clickable components (Three.js)
 - [ ] Webcam hand tracking (MediaPipe) as an optional "camera mode"
-- [ ] 3D ring model with raycast touch zones
 - [ ] Per-app profiles
 - [ ] Latency and false-positive dashboard
 - [ ] Haptic detent editor
+- [ ] Export the ring model as GLB for CAD review
 
 ## Tech stack
 
-HTML · CSS · JavaScript Canvas · DTW classifier · GitHub Pages
+HTML · CSS · JavaScript Canvas · DTW classifier · Three.js · GitHub Pages
 
 ## License
 
