@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Build Path — Ring Control Lab</title>
+  <meta name="description" content="How to go from a breadboard prototype with large modules to a ring-sized PCB: real package sizes, assembly strategy and the parts that have to shrink." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="build.css" />
+</head>
+<body class="build-page">
+  <header class="topbar">
+    <a class="brand brand-link" href="./index.html">
+      <div class="logo">◉</div>
+      <div>
+        <h1>Ring Control Lab</h1>
+        <p>Build path · from dev boards to a ring-sized PCB</p>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="./index.html">Interaction</a>
+      <a href="./hardware.html">Hardware 3D</a>
+      <a href="./build.html" class="active">Build path</a>
+    </nav>
+    <div class="pills">
+      <span class="pill">3 stages · 1 design</span>
+    </div>
+  </header>
+
+  <main class="build">
+    <section class="build-hero panel">
+      <div class="hero-copy">
+        <span class="tag">BUILD STRATEGY</span>
+        <h2>You don't fit a dev board in a ring. You shrink in three passes.</h2>
+        <p>The rule that saves the project: the big modules never go inside the ring. Stage 1 proves the firmware on a desk. Stage 2 puts the same circuit on a first rigid PCB with packages you can still solder. Stage 3 is the ring — assembled by a factory, not by hand.</p>
+      </div>
+      <div class="hero-facts">
+        <div><span>Bench stage</span><strong>no size limit</strong></div>
+        <div><span>Ring MCU</span><strong>3.5 × 3.6 mm</strong></div>
+        <div><span>Haptic</span><strong>Ø4 × 1.5 mm</strong></div>
+      </div>
+    </section>
+
+    <section class="stage-grid" aria-label="Build stages">
+      <article class="stage-card panel">
+        <div class="stage-top">
+          <span class="stage-num">01</span>
+          <span class="stage-badge">BENCH PROOF</span>
+        </div>
+        <h3>Big parts, wires, no size limit</h3>
+        <p class="stage-lede">Build the behaviour first. Nothing here goes in the ring.</p>
+        <ul class="stage-list">
+          <li>nRF52840 or ESP32 dev board</li>
+          <li>MPU-6050 / BMI270 breakout</li>
+          <li>DRV2605L haptic breakout</li>
+          <li>Ø8 mm LRA + 500 mAh pouch cell</li>
+          <li>Breadboard, jumper wires, USB power</li>
+        </ul>
+        <div class="stage-foot">
+          <span>Footprint</span><strong>~80 × 45 mm</strong>
+        </div>
+        <p class="stage-proves"><b>Proves:</b> BLE HID, gesture model, haptic timing, battery behaviour.</p>
+      </article>
+
+      <article class="stage-card panel">
+        <div class="stage-top">
+          <span class="stage-num">02</span>
+          <span class="stage-badge">FIRST PCB</span>
+        </div>
+        <h3>A module, a rigid PCB, a 3D-printed band</h3>
+        <p class="stage-lede">Same circuit, soldered down. Still not the final size.</p>
+        <ul class="stage-list">
+          <li>Fanstel BC832 module (7.8 × 8.8 × 1.3 mm)</li>
+          <li>BMI270 in LGA (2.5 × 3.0 × 0.8 mm)</li>
+          <li>DRV2605L in VSSOP or DSBGA</li>
+          <li>nPM1100 in QFN (4 × 4 mm)</li>
+          <li>0603 / 0805 passives, pogo charge pads</li>
+        </ul>
+        <div class="stage-foot">
+          <span>Band width</span><strong>12–14 mm</strong>
+        </div>
+        <p class="stage-proves"><b>Proves:</b> real RF, real power, real touch pads — and whether the layout fits a hand.</p>
+      </article>
+
+      <article class="stage-card panel stage-final">
+        <div class="stage-top">
+          <span class="stage-num">03</span>
+          <span class="stage-badge">FINAL RING</span>
+        </div>
+        <h3>WLCSP, rigid-flex, factory assembly</h3>
+        <p class="stage-lede">This is the version in the 3D explorer. You design it; a PCBA house builds it.</p>
+        <ul class="stage-list">
+          <li>nRF52840 WLCSP (3.54 × 3.61 mm)</li>
+          <li>nPM1100 WLCSP (2.08 × 2.08 mm)</li>
+          <li>MAX17048 fuel gauge WLP (0.9 × 1.7 mm)</li>
+          <li>Ø4 × 1.5 mm coin LRA</li>
+          <li>Curved 40 mAh cell + pogo pads</li>
+        </ul>
+        <div class="stage-foot">
+          <span>Band width</span><strong>8 mm target</strong>
+        </div>
+        <p class="stage-proves"><b>Proves:</b> the product. Expect 2–3 PCB revisions before it closes.</p>
+      </article>
+    </section>
+
+    <section class="panel ladder">
+      <div class="panel-head">
+        <div>
+          <h2>The size ladder</h2>
+          <p>Same function at three levels of integration. The right column is what actually goes in the ring.</p>
+        </div>
+        <span class="tag">REAL PACKAGES</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Function</th><th>Bench module</th><th>First PCB</th><th>Final ring</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MCU + radio</td>
+              <td>Dev board ~50 × 25 mm</td>
+              <td>BC832 module 7.8 × 8.8 × 1.3</td>
+              <td>nRF52840 WLCSP 3.54 × 3.61</td>
+            </tr>
+            <tr>
+              <td>IMU</td>
+              <td>GY-521 ~21 × 16 mm</td>
+              <td>BMI270 LGA 2.5 × 3.0</td>
+              <td>BMI270 LGA 2.5 × 3.0 × 0.8</td>
+            </tr>
+            <tr>
+              <td>Haptic driver</td>
+              <td>DRV2605L breakout ~20 × 20</td>
+              <td>DRV2605L VSSOP 3 × 3</td>
+              <td>DRV2605L DSBGA 1.5 × 1.5</td>
+            </tr>
+            <tr>
+              <td>Haptic motor</td>
+              <td>Ø8 × 3.2 mm LRA</td>
+              <td>Ø6 × 2.5 mm LRA</td>
+              <td>Ø4 × 1.5 mm coin LRA</td>
+            </tr>
+            <tr>
+              <td>Power / charging</td>
+              <td>TP4056 module ~25 × 19</td>
+              <td>nPM1100 QFN 4 × 4</td>
+              <td>nPM1100 WLCSP 2.08 × 2.08</td>
+            </tr>
+            <tr>
+              <td>Fuel gauge</td>
+              <td>INA219 module ~26 × 18</td>
+              <td>MAX17048 TDFN 2 × 2</td>
+              <td>MAX17048 WLP 0.9 × 1.7</td>
+            </tr>
+            <tr>
+              <td>Battery</td>
+              <td>500 mAh pouch ~30 × 20 × 4</td>
+              <td>100 mAh pouch ~20 × 15 × 3</td>
+              <td>Curved 40 mAh, ~25 × 6 × 1.8</td>
+            </tr>
+            <tr>
+              <td>Charging</td>
+              <td>USB-C breakout</td>
+              <td>2 pogo pads</td>
+              <td>2 pogo pads <em>or</em> custom Qi coil</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Dimensions are package body sizes from manufacturer datasheets, not breakout boards. Breakout sizes are approximate.</p>
+    </section>
+
+    <section class="panel budget">
+      <div class="panel-head">
+        <div>
+          <h2>What actually eats the space</h2>
+          <p>Inside a 26 mm OD / 20 mm ID / 8 mm band, the electronics are small. The battery and the shell are the problem.</p>
+        </div>
+        <span class="tag">8 mm BAND</span>
+      </div>
+
+      <div class="budget-bars" aria-label="Approximate internal space usage">
+        <div class="bar-row">
+          <span class="bar-label">Battery</span>
+          <div class="bar-track"><i style="width:55%"></i></div>
+          <span class="bar-value">~55%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Shell + sealing</span>
+          <div class="bar-track"><i class="c2" style="width:20%"></i></div>
+          <span class="bar-value">~20%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">PCB + components</span>
+          <div class="bar-track"><i class="c3" style="width:15%"></i></div>
+          <span class="bar-value">~15%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Antenna keep-out</span>
+          <div class="bar-track"><i class="c4" style="width:10%"></i></div>
+          <span class="bar-value">~10%</span>
+        </div>
+      </div>
+
+      <div class="budget-notes">
+        <div>
+          <h3>Volume is not the constraint</h3>
+          <p>A WLCSP MCU is about 6 mm³. The hard part is stacking height, curvature and the RF window.</p>
+        </div>
+        <div>
+          <h3>The battery is the design</h3>
+          <p>A flat pouch cell wastes the ring's arc. You need a curved 20–40 mAh cell with tabs — a custom order, not a hobby part.</p>
+        </div>
+        <div>
+          <h3>The antenna decides the shell</h3>
+          <p>A full metal shell kills 2.4 GHz. Plan a plastic or ceramic RF window before you fall in love with the enclosure.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rules">
+      <div class="panel-head">
+        <div>
+          <h2>Rules for managing large parts</h2>
+          <p>Use these to keep the project moving instead of fighting the final size too early.</p>
+        </div>
+      </div>
+      <div class="rule-grid">
+        <article class="rule">
+          <span>01</span>
+          <h3>Keep modules outside the ring</h3>
+          <p>Until BLE HID, gestures and power management work, physical size is irrelevant. A dev board on a desk teaches you more than a PCB that doesn't boot.</p>
+        </article>
+        <article class="rule">
+          <span>02</span>
+          <h3>Use a certified module first</h3>
+          <p>The BC832 is a 7.8 × 8.8 × 1.3 mm nRF52832 module with an antenna and crystals. It skips WLCSP, RF tuning and certification for the first ring PCB.</p>
+        </article>
+        <article class="rule">
+          <span>03</span>
+          <h3>Hand-solder only what you can see</h3>
+          <p>0603 and 0805 passives are learnable. 0402 is possible with practice. 0201 and WLCSP need a stencil and reflow — let JLCPCB or PCBWay place them.</p>
+        </article>
+        <article class="rule">
+          <span>04</span>
+          <h3>Drop Qi in V1</h3>
+          <p>A Qi coil needs area and ferrite behind it, and a metal shell makes it worse. Two gold pogo pads plus a magnetic dock are smaller, cheaper and easier to seal.</p>
+        </article>
+        <article class="rule">
+          <span>05</span>
+          <h3>Use the smallest real LRA</h3>
+          <p>The Vybronics VG0415001W-240H is a Ø4 × 1.5 mm coin LRA made for rings and hearables. An Ø8 mm motor barely fits and eats the battery space.</p>
+        </article>
+        <article class="rule">
+          <span>06</span>
+          <h3>Let the MCU do touch</h3>
+          <p>nRF52 supports capacitive sensing without a dedicated controller. That removes one IC, its passives and its I²C traffic. Keep a CAP1203 as a fallback if noise wins.</p>
+        </article>
+        <article class="rule">
+          <span>07</span>
+          <h3>Design the stack, not the outline</h3>
+          <p>Draw a radial cross-section. If the battery, PCB and shell cannot stack inside 3 mm, the outline is fiction. Fix the stack before routing the board.</p>
+        </article>
+        <article class="rule">
+          <span>08</span>
+          <h3>Budget two or three PCB revisions</h3>
+          <p>The first ring PCB will be wrong. That's normal. Use 4-layer rigid-flex, 0.1 mm polyimide, ENIG, and keep test pads accessible on revision one.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel bom">
+      <div class="panel-head">
+        <div>
+          <h2>V1 ring BOM — real packages</h2>
+          <p>The minimum set that actually makes a controller ring. Costs are single-unit estimates.</p>
+        </div>
+        <span class="tag">~$48 FIRST ARTICLE</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Part</th><th>Package / size</th><th>Role</th><th>Est.</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>nRF52840</td><td>WLCSP 3.54 × 3.61 mm</td><td>BLE 5, HID, sensor fusion</td><td>$7</td></tr>
+            <tr><td>nPM1100</td><td>WLCSP 2.08 × 2.08 mm</td><td>Charger + buck regulator</td><td>$3</td></tr>
+            <tr><td>BMI270</td><td>LGA 2.5 × 3.0 × 0.8 mm</td><td>Gyro / accelerometer</td><td>$3</td></tr>
+            <tr><td>DRV2605L</td><td>DSBGA 1.5 × 1.5 mm</td><td>LRA driver + effects</td><td>$3</td></tr>
+            <tr><td>VG0415001W-240H</td><td>Ø4 × 1.5 mm coin LRA</td><td>Click / mode haptics</td><td>$5</td></tr>
+            <tr><td>MAX17048</td><td>WLP 0.9 × 1.7 mm</td><td>Fuel gauge</td><td>$2</td></tr>
+            <tr><td>Curved LiPo</td><td>~25 × 6 × 1.8 mm, 40 mAh</td><td>Power</td><td>$4</td></tr>
+            <tr><td>Rigid-flex PCB</td><td>4-layer, 0.1 mm polyimide</td><td>Carries everything</td><td>$10</td></tr>
+            <tr><td>Shell + RF window</td><td>PA12 / titanium + plastic window</td><td>Fit, protection, RF</td><td>$10</td></tr>
+            <tr><td>Passives, antenna, pads</td><td>0201 / 0402, chip antenna, pogo</td><td>Support</td><td>$5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Excludes assembly, stencil, shipping and the charger dock. A realistic first-article budget is <b>$60–100</b> once PCB assembly and a printed shell are included.</p>
+    </section>
+
+    <section class="panel callout">
+      <div>
+        <span class="tag">HONEST EXPECTATION</span>
+        <h2>Your first ring will be 12–14 mm wide, not 8 mm.</h2>
+        <p>That is not failure — it is the prototype doing its job. The first PCB proves the circuit and the fit. Only after it works do you pay for the WLCSP assembly and the custom curved cell that make an 8 mm band possible.</p>
+      </div>
+      <a class="cta" href="./hardware.html">See the 8 mm concept in 3D →</a>
+    </section>
+
+    <section class="panel sources">
+      <h2>Package sources</h2>
+      <p>Dimensions checked against manufacturer documentation:</p>
+      <ul>
+        <li><a href="https://docs.nordicsemi.com/bundle/ps_nrf52840/page/keyfeatures_html5.html" target="_blank" rel="noopener">Nordic nRF52840</a> — WLCSP 3.544 × 3.607 mm</li>
+        <li><a href="https://www.nordicsemi.com/Products/nPM1100" target="_blank" rel="noopener">Nordic nPM1100</a> — WLCSP 2.075 × 2.075 mm</li>
+        <li><a href="https://www.bosch-sensortec.com/products/motion-sensors/imus/bmi270/" target="_blank" rel="noopener">Bosch BMI270</a> — LGA 2.5 × 3.0 × 0.8 mm</li>
+        <li><a href="https://www.ti.com/product/DRV2605L" target="_blank" rel="noopener">TI DRV2605L</a> — DSBGA 1.5 × 1.5 mm</li>
+        <li><a href="https://www.analog.com/en/products/max17048.html" target="_blank" rel="noopener">Analog Devices MAX17048</a> — WLP 0.9 × 1.7 mm</li>
+        <li><a href="https://www.fanstel.com/bm832" target="_blank" rel="noopener">Fanstel BC832 / BM832</a> — module 7.8 × 8.8 × 1.3 mm</li>
+        <li><a href="https://hearingreview.com/hearing-products/accessories/components/vybronics-introduces-4mm-coin-lra-claimed-as-smallest-diameter-haptic-motor-on-the-market" target="_blank" rel="noopener">Vybronics VG0415001W-240H</a> — Ø4 × 1.5 mm coin LRA</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Ring Control Lab · design concept, not a built device · MIT ·
+    <a href="./index.html">Interaction</a> ·
+    <a href="./hardware.html">Hardware 3D</a>
+  </footer>
+</body>
+</html>
