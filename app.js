@@ -49,7 +49,7 @@ const state = {
   trail: [],
   ripples: [],
   lastMove: 0,
-  lastEvent: 0,
+  lastEvent: performance.now(),
 
   clicks: 0,
   score: 0,
@@ -314,7 +314,11 @@ gestureCanvas.addEventListener("pointerdown", (e) => {
   e.preventDefault();
   state.drawing = true;
   state.currentPath = [pointFromEvent(e)];
-  gestureCanvas.setPointerCapture(e.pointerId);
+  try {
+    gestureCanvas.setPointerCapture(e.pointerId);
+  } catch {
+    // synthetic pointers (tests, automation) have no active pointer to capture
+  }
 });
 
 gestureCanvas.addEventListener("pointermove", (e) => {
