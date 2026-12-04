@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ring Control Lab</title>
+  <meta name="description" content="A browser-based interaction prototype for a universal smart-ring controller." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◉</div>
+      <div>
+        <h1>Ring Control Lab</h1>
+        <p>Browser-based interaction prototype for a universal smart-ring controller</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill" id="mode-pill">Mode: Air Mouse</span>
+      <span class="pill" id="device-pill">Device: Windows</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel screen-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Virtual Screen</h2>
+          <p>Move the mouse over the canvas to steer the virtual cursor.</p>
+        </div>
+        <span class="tag">AIR MOUSE</span>
+      </div>
+      <canvas id="screen" width="900" height="500" aria-label="Virtual screen"></canvas>
+      <div class="stats">
+        <span id="pos-label">x: 450 · y: 250</span>
+        <span id="state-label">STILL</span>
+        <span id="clicks-label">Clicks: 0</span>
+        <span id="score-label">Hits: 0</span>
+      </div>
+    </section>
+
+    <aside class="panel ring-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Virtual Ring</h2>
+          <p>Three touch zones on the palm side.</p>
+        </div>
+      </div>
+      <canvas id="ring" width="280" height="280" aria-label="Virtual ring"></canvas>
+      <div class="zone-grid">
+        <button class="zone" data-zone="left">Left click</button>
+        <button class="zone" data-zone="right">Right click</button>
+        <button class="zone" data-zone="drag">Drag / lock</button>
+      </div>
+      <div class="control-row">
+        <button id="mode-btn" class="secondary">Switch to Gesture</button>
+      </div>
+      <label class="slider">
+        <span>Sensitivity <strong id="gain-label">1.4×</strong></span>
+        <input id="gain" type="range" min="0.6" max="3" step="0.1" value="1.4" />
+      </label>
+    </aside>
+
+    <section class="panel devices-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Device Switcher</h2>
+          <p>Simulate bonding and switching between hosts.</p>
+        </div>
+      </div>
+      <div class="devices">
+        <button class="device active" data-device="Windows">Windows<span>BLE HID</span></button>
+        <button class="device" data-device="Android">Android<span>HOGP</span></button>
+        <button class="device" data-device="TV">Android TV<span>BLE</span></button>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+
+    <section class="panel gesture-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Gesture Lab</h2>
+          <p>Draw a gesture, record a template, then classify it.</p>
+        </div>
+        <span class="tag" id="template-count">0 templates</span>
+      </div>
+      <div class="gesture-row">
+        <canvas id="gesture" width="420" height="240" aria-label="Gesture drawing pad"></canvas>
+        <div class="gesture-side">
+          <button id="record-btn">Record template</button>
+          <button id="classify-btn" class="secondary">Classify</button>
+          <button id="clear-btn" class="secondary">Clear all</button>
+          <div class="result" id="result">No result yet</div>
+          <p class="hint-small">Try a left flick, a circle, or an up/down swipe. Templates are kept in memory only.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Interaction prototype · Not a hardware simulation · MIT</footer>
+  <script src="app.js"></script>
+</body>
+</html>
