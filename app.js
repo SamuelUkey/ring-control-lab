@@ -4,7 +4,7 @@
   No libraries. Open index.html in a browser, or deploy to GitHub Pages.
 
   What this simulates:
-    - gyro-rate style virtual cursor (mouse delta -> cursor velocity)
+    - gyro-rate style virtual cursor (mouse delta -> target position -> smoothing)
     - dead zone, smoothing, still detection
     - three ring touch zones (click / right click / drag)
     - mode switching and device switching
@@ -25,6 +25,7 @@ const posLabel = document.getElementById("pos-label");
 const stateLabel = document.getElementById("state-label");
 const clicksLabel = document.getElementById("clicks-label");
 const scoreLabel = document.getElementById("score-label");
+const speedLabel = document.getElementById("speed-label");
 const gainInput = document.getElementById("gain");
 const gainLabel = document.getElementById("gain-label");
 const modeBtn = document.getElementById("mode-btn");
@@ -42,10 +43,13 @@ const state = {
   gain: parseFloat(gainInput.value),
 
   cursor: { x: screenCanvas.width / 2, y: screenCanvas.height / 2 },
-  velocity: { x: 0, y: 0 },
+  target: { x: screenCanvas.width / 2, y: screenCanvas.height / 2 },
+  speed: 0,
+  precision: false,
   trail: [],
   ripples: [],
-  lastMove: performance.now(),
+  lastMove: 0,
+  lastEvent: 0,
 
   clicks: 0,
   score: 0,
@@ -89,6 +93,7 @@ function vibrate(pattern) {
 
 function updateStats() {
   posLabel.textContent = `x: ${Math.round(state.cursor.x)} · y: ${Math.round(state.cursor.y)}`;
+  speedLabel.textContent = `${Math.round(state.speed)} px/s`;
   clicksLabel.textContent = `Clicks: ${state.clicks}`;
   scoreLabel.textContent = `Hits: ${state.score}`;
 }
@@ -98,7 +103,33 @@ function addRipple(x, y, color, kind) {
 }
 
 // ---------- air mouse input ----------
+const captureBtn = document.getElementById("capture-btn");
+const captureHint = document.getElementById("capture-hint");
+
 let lastClient = null;
+
+function updateGain(value) {
+  state.gain = clamp(parseFloat(value), 0.4, 2.4);
+  gainInput.value = state.gain;
+  gainLabel.textContent = `${state.gain.toFixed(1)}×`;
+  document.querySelectorAll(".preset").forEach((btn) => {
+    btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.gain) - state.gain) < 0.01);
+  });
+}
+
+function applyMotion(dx, dy) {
+  const g = state.gain * (state.precision ? 0.45 : 1);
+  state.target.x = clamp(state.target.x + dx * g, 0, screenCanvas.width);
+  state.target.y = clamp(state.target.y + dy * g, 0, screenCanvas.height);
+
+  const now = performance.now();
+  const dt = Math.max(8, now - state.lastEvent);
+  const speed = (Math.hypot(dx, dy) / dt) * 1000 * g;
+  state.speed = state.speed * 0.75 + clamp(speed, 0, 4000) * 0.25;
+  state.lastEvent = now;
+  state.lastMove = now;
+  state.ringRotation += dx * 0.0022 * g;
+}
 
 screenCanvas.addEventListener("mousemove", (e) => {
   if (state.mode !== "air") return;
@@ -110,38 +141,67 @@ screenCanvas.addEventListener("mousemove", (e) => {
   let dx = e.movementX;
   let dy = e.movementY;
 
-  if (dx === undefined || dy === undefined) {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) {
     if (!lastClient) lastClient = { x: e.clientX, y: e.clientY };
     dx = e.clientX - lastClient.x;
     dy = e.clientY - lastClient.y;
   }
   lastClient = { x: e.clientX, y: e.clientY };
 
-  dx *= scaleX * state.gain;
-  dy *= scaleY * state.gain;
+  dx *= scaleX;
+  dy *= scaleY;
 
-  // dead zone: ignore tiny jitter
-  if (Math.abs(dx) < 0.4 && Math.abs(dy) < 0.4) return;
+  // dead zone: ignore sub-pixel jitter so a resting hand cannot drift
+  if (Math.abs(dx) + Math.abs(dy) < 0.35) return;
 
-  // simple low-pass smoothing (stands in for a 1€ filter)
-  state.velocity.x = state.velocity.x * 0.65 + dx * 0.35;
-  state.velocity.y = state.velocity.y * 0.65 + dy * 0.35;
+  applyMotion(dx, dy);
+});
 
-  state.cursor.x = clamp(state.cursor.x + state.velocity.x, 0, screenCanvas.width);
-  state.cursor.y = clamp(state.cursor.y + state.velocity.y, 0, screenCanvas.height);
+screenCanvas.addEventListener("pointerenter", () => {
+  if (state.mode === "air" && !document.pointerLockElement) screenCanvas.style.cursor = "none";
+});
 
-  state.trail.push({ x: state.cursor.x, y: state.cursor.y });
-  if (state.trail.length > 26) state.trail.shift();
+screenCanvas.addEventListener("pointerleave", () => {
+  if (!document.pointerLockElement) screenCanvas.style.cursor = "";
+});
 
-  state.ringRotation += dx * 0.004;
-  state.lastMove = performance.now();
-  stateLabel.textContent = "MOVING";
-  updateStats();
+captureBtn.addEventListener("click", () => {
+  if (document.pointerLockElement === screenCanvas) {
+    document.exitPointerLock();
+    return;
+  }
+  const lock = screenCanvas.requestPointerLock();
+  if (lock && lock.catch) {
+    lock.catch(() => {
+      captureHint.textContent = "Pointer capture was blocked by the browser";
+    });
+  }
+});
+
+document.addEventListener("pointerlockchange", () => {
+  const locked = document.pointerLockElement === screenCanvas;
+  captureBtn.classList.toggle("active", locked);
+  captureBtn.textContent = locked ? "Release mouse" : "Capture mouse";
+  captureHint.textContent = locked
+    ? "Pointer captured — move freely, press Esc to release"
+    : "Move the mouse over the screen · hold Shift for precision";
+});
+
+document.querySelectorAll(".preset").forEach((btn) => {
+  btn.addEventListener("click", () => updateGain(btn.dataset.gain));
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Shift") state.precision = true;
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "Shift") state.precision = false;
 });
 
 screenCanvas.addEventListener("wheel", (e) => {
-  e.preventDefault();
   if (state.mode !== "air") return;
+  e.preventDefault();
   state.scroll = clamp(state.scroll + e.deltaY * 0.45, -220, 220);
   addRipple(state.cursor.x, state.cursor.y, "#ffd166", "scroll");
 }, { passive: false });
@@ -207,6 +267,11 @@ document.querySelectorAll(".zone").forEach((btn) => {
 // ---------- mode / gain ----------
 modeBtn.addEventListener("click", () => {
   state.mode = state.mode === "air" ? "gesture" : "air";
+  state.target.x = state.cursor.x;
+  state.target.y = state.cursor.y;
+  if (state.mode === "gesture" && document.pointerLockElement === screenCanvas) {
+    document.exitPointerLock();
+  }
   const label = state.mode === "air" ? "Air Mouse" : "Gesture";
   modePill.textContent = `Mode: ${label}`;
   modeBtn.textContent = state.mode === "air" ? "Switch to Gesture" : "Switch to Air Mouse";
@@ -216,10 +281,7 @@ modeBtn.addEventListener("click", () => {
   vibrate([25, 45, 25]);
 });
 
-gainInput.addEventListener("input", () => {
-  state.gain = parseFloat(gainInput.value);
-  gainLabel.textContent = `${state.gain.toFixed(1)}×`;
-});
+gainInput.addEventListener("input", () => updateGain(gainInput.value));
 
 // ---------- device switching ----------
 document.querySelectorAll(".device").forEach((card) => {
@@ -378,40 +440,105 @@ function dtw(a, b) {
 }
 
 // ---------- drawing ----------
+function roundRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
 function drawScreen() {
   const w = screenCanvas.width, h = screenCanvas.height;
   const now = performance.now();
 
-  sctx.clearRect(0, 0, w, h);
-  sctx.fillStyle = "#080d1a";
+  // background
+  const bg = sctx.createRadialGradient(w / 2, -h * 0.2, 60, w / 2, h * 0.75, h * 1.25);
+  bg.addColorStop(0, "#0c1729");
+  bg.addColorStop(1, "#05080f");
+  sctx.fillStyle = bg;
   sctx.fillRect(0, 0, w, h);
 
-  // grid
-  sctx.strokeStyle = "rgba(255,255,255,0.045)";
+  // dot grid
+  sctx.fillStyle = "rgba(120, 160, 220, .10)";
+  for (let x = 26; x < w; x += 30) {
+    for (let y = 26; y < h; y += 30) {
+      sctx.fillRect(x, y, 1.5, 1.5);
+    }
+  }
+
+  // window frame + title bar (reads like a small desktop)
+  const pad = 16;
+  const barH = 32;
+  roundRect(sctx, pad, pad, w - pad * 2, h - pad * 2, 16);
+  sctx.fillStyle = "rgba(9, 15, 28, .55)";
+  sctx.fill();
+  sctx.strokeStyle = "rgba(120, 160, 220, .16)";
   sctx.lineWidth = 1;
-  for (let x = 0; x <= w; x += 50) {
-    sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke();
-  }
-  for (let y = 0; y <= h; y += 50) {
-    sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
-  }
+  sctx.stroke();
+
+  roundRect(sctx, pad, pad, w - pad * 2, barH, 16);
+  sctx.fillStyle = "rgba(255, 255, 255, .035)";
+  sctx.fill();
+
+  ["#ff6b6b", "#ffd166", "#37d67a"].forEach((color, i) => {
+    sctx.beginPath();
+    sctx.arc(pad + 18 + i * 16, pad + barH / 2, 4, 0, Math.PI * 2);
+    sctx.fillStyle = color;
+    sctx.globalAlpha = 0.65;
+    sctx.fill();
+  });
+  sctx.globalAlpha = 1;
+
+  sctx.fillStyle = "rgba(200, 215, 240, .5)";
+  sctx.font = "11px ui-monospace, Consolas, monospace";
+  sctx.textAlign = "center";
+  sctx.textBaseline = "middle";
+  sctx.fillText("ring-control · target practice", w / 2, pad + barH / 2);
+
+  sctx.fillStyle = "rgba(0, 229, 255, .55)";
+  sctx.textAlign = "left";
+  sctx.fillText("AIR MOUSE", pad + 14, h - pad - 14);
+
+  sctx.textAlign = "right";
+  sctx.fillStyle = "rgba(143, 163, 200, .55)";
+  sctx.fillText(`HITS ${state.score}`, w - pad - 14, h - pad - 14);
 
   // targets
   for (const t of state.targets) {
     const hot = now < t.flashUntil;
+
+    if (hot) {
+      sctx.beginPath();
+      sctx.arc(t.x, t.y, t.r + 12, 0, Math.PI * 2);
+      sctx.fillStyle = "rgba(0, 229, 255, .07)";
+      sctx.fill();
+    }
+
     sctx.beginPath();
     sctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-    sctx.fillStyle = hot ? "rgba(0,229,255,.35)" : "rgba(255,255,255,.04)";
+    sctx.fillStyle = hot ? "rgba(0, 229, 255, .28)" : "rgba(255, 255, 255, .03)";
     sctx.fill();
-    sctx.strokeStyle = hot ? "#00e5ff" : "rgba(255,255,255,.22)";
-    sctx.lineWidth = hot ? 3 : 2;
+    sctx.strokeStyle = hot ? "#00e5ff" : "rgba(140, 170, 220, .28)";
+    sctx.lineWidth = hot ? 3 : 1.5;
     sctx.stroke();
 
-    sctx.fillStyle = hot ? "#00e5ff" : "#7c8cff";
-    sctx.font = "bold 14px system-ui";
+    sctx.beginPath();
+    sctx.arc(t.x, t.y, t.r - 7, 0, Math.PI * 2);
+    sctx.setLineDash([2, 4]);
+    sctx.strokeStyle = hot ? "rgba(0, 229, 255, .6)" : "rgba(140, 170, 220, .16)";
+    sctx.lineWidth = 1;
+    sctx.stroke();
+    sctx.setLineDash([]);
+
+    sctx.fillStyle = hot ? "#00e5ff" : "#8fa3c8";
+    sctx.font = "600 13px system-ui";
     sctx.textAlign = "center";
     sctx.textBaseline = "middle";
-    sctx.fillText(t.label, t.x, t.y);
+    sctx.fillText(t.label, t.x, t.y + 1);
   }
 
   // drag line
@@ -453,61 +580,98 @@ function drawScreen() {
 
   // cursor
   const c = state.cursor;
+
+  sctx.beginPath();
+  sctx.arc(c.x, c.y, 14, 0, Math.PI * 2);
+  sctx.strokeStyle = state.precision ? "rgba(255, 209, 102, .75)" : "rgba(0, 229, 255, .45)";
+  sctx.lineWidth = 1.5;
+  sctx.stroke();
+
   sctx.save();
   sctx.shadowColor = "#00e5ff";
-  sctx.shadowBlur = 16;
+  sctx.shadowBlur = 18;
   sctx.beginPath();
-  sctx.arc(c.x, c.y, 8, 0, Math.PI * 2);
-  sctx.fillStyle = "#00e5ff";
+  sctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+  sctx.fillStyle = state.precision ? "#ffd166" : "#00e5ff";
   sctx.fill();
   sctx.restore();
 
-  sctx.strokeStyle = "rgba(0,229,255,.55)";
+  sctx.strokeStyle = "rgba(0, 229, 255, .4)";
   sctx.lineWidth = 1;
   sctx.beginPath();
-  sctx.moveTo(c.x - 16, c.y); sctx.lineTo(c.x + 16, c.y);
-  sctx.moveTo(c.x, c.y - 16); sctx.lineTo(c.x, c.y + 16);
+  sctx.moveTo(c.x - 21, c.y); sctx.lineTo(c.x - 16, c.y);
+  sctx.moveTo(c.x + 16, c.y); sctx.lineTo(c.x + 21, c.y);
+  sctx.moveTo(c.x, c.y - 21); sctx.lineTo(c.x, c.y - 16);
+  sctx.moveTo(c.x, c.y + 16); sctx.lineTo(c.x, c.y + 21);
   sctx.stroke();
 
   // scroll indicator
   const barX = w - 14;
-  const barH = 140;
-  const barY = (h - barH) / 2;
+  const scrollH = 140;
+  const barY = (h - scrollH) / 2;
   sctx.fillStyle = "rgba(255,255,255,.08)";
-  sctx.fillRect(barX, barY, 6, barH);
+  sctx.fillRect(barX, barY, 6, scrollH);
   sctx.fillStyle = "#ffd166";
-  sctx.fillRect(barX, barY + barH / 2 + state.scroll / 2 - 10, 6, 20);
+  sctx.fillRect(barX, barY + scrollH / 2 + state.scroll / 2 - 10, 6, 20);
 
   // right-click mock menu
   if (now < state.contextMenuUntil) {
-    sctx.fillStyle = "rgba(14,21,38,.96)";
-    sctx.strokeStyle = "#ff6b6b";
+    const mx = Math.min(c.x + 14, w - 132);
+    const my = Math.min(c.y, h - 78);
+    roundRect(sctx, mx, my, 118, 74, 10);
+    sctx.fillStyle = "rgba(14, 21, 38, .97)";
+    sctx.fill();
+    sctx.strokeStyle = "rgba(255, 107, 107, .55)";
     sctx.lineWidth = 1;
-    sctx.fillRect(c.x + 14, c.y, 118, 74);
-    sctx.strokeRect(c.x + 14, c.y, 118, 74);
+    sctx.stroke();
     sctx.fillStyle = "#e8f0ff";
     sctx.font = "12px system-ui";
     sctx.textAlign = "left";
-    sctx.fillText("Open", c.x + 26, c.y + 22);
-    sctx.fillText("Copy link", c.x + 26, c.y + 44);
-    sctx.fillText("Inspect", c.x + 26, c.y + 66);
+    sctx.textBaseline = "middle";
+    sctx.fillText("Open", mx + 14, my + 20);
+    sctx.fillText("Copy link", mx + 14, my + 40);
+    sctx.fillText("Inspect", mx + 14, my + 60);
   }
 
   if (state.mode === "gesture") {
-    sctx.fillStyle = "rgba(8,13,26,.72)";
+    sctx.fillStyle = "rgba(5, 8, 15, .72)";
     sctx.fillRect(0, 0, w, h);
+
+    roundRect(sctx, w / 2 - 220, h / 2 - 58, 440, 116, 16);
+    sctx.fillStyle = "rgba(14, 21, 38, .94)";
+    sctx.fill();
+    sctx.strokeStyle = "rgba(255, 209, 102, .35)";
+    sctx.lineWidth = 1;
+    sctx.stroke();
+
     sctx.fillStyle = "#ffd166";
-    sctx.font = "bold 20px system-ui";
+    sctx.font = "600 17px system-ui";
     sctx.textAlign = "center";
-    sctx.fillText("GESTURE MODE - draw on the pad below", w / 2, h / 2);
+    sctx.textBaseline = "middle";
+    sctx.fillText("GESTURE MODE", w / 2, h / 2 - 16);
+
+    sctx.fillStyle = "#8fa3c8";
+    sctx.font = "12px system-ui";
+    sctx.fillText("Draw on the pad below, then record and classify", w / 2, h / 2 + 12);
+
+    sctx.fillStyle = "#5d7096";
+    sctx.font = "10px ui-monospace, Consolas, monospace";
+    sctx.fillText("MODE BUTTON TO RETURN", w / 2, h / 2 + 36);
   }
 }
 
 function drawRing() {
   const w = ringCanvas.width, h = ringCanvas.height;
   const cx = w / 2, cy = h / 2;
+  const r = Math.min(w, h) / 2 - 38;
 
   rctx.clearRect(0, 0, w, h);
+
+  const glow = rctx.createRadialGradient(cx, cy, 12, cx, cy, r + 46);
+  glow.addColorStop(0, "rgba(0, 229, 255, .10)");
+  glow.addColorStop(1, "rgba(0, 229, 255, 0)");
+  rctx.fillStyle = glow;
+  rctx.fillRect(0, 0, w, h);
 
   rctx.save();
   rctx.translate(cx, cy);
@@ -515,45 +679,64 @@ function drawRing() {
 
   // band
   rctx.beginPath();
-  rctx.arc(0, 0, 92, 0, Math.PI * 2);
-  rctx.strokeStyle = "#1d2942";
-  rctx.lineWidth = 42;
+  rctx.arc(0, 0, r, 0, Math.PI * 2);
+  rctx.strokeStyle = "rgba(255, 255, 255, .06)";
+  rctx.lineWidth = 34;
   rctx.stroke();
 
   // three zones
   const zones = [
-    { start: -Math.PI / 2, end: Math.PI / 6, color: "#00e5ff", id: "left" },
-    { start: Math.PI / 6, end: (5 * Math.PI) / 6, color: "#ff6b6b", id: "right" },
-    { start: (5 * Math.PI) / 6, end: (3 * Math.PI) / 2, color: "#ffd166", id: "drag" },
+    { start: -Math.PI / 2, end: Math.PI / 6, color: "#00e5ff", id: "left", label: "L" },
+    { start: Math.PI / 6, end: (5 * Math.PI) / 6, color: "#ff6b6b", id: "right", label: "R" },
+    { start: (5 * Math.PI) / 6, end: (3 * Math.PI) / 2, color: "#ffd166", id: "drag", label: "⇕" },
   ];
 
   for (const z of zones) {
     const active = state.activeZone === z.id;
     rctx.beginPath();
-    rctx.arc(0, 0, 92, z.start + 0.06, z.end - 0.06);
+    rctx.arc(0, 0, r, z.start + 0.07, z.end - 0.07);
     rctx.strokeStyle = z.color;
-    rctx.lineWidth = active ? 46 : 34;
-    rctx.globalAlpha = active ? 1 : 0.65;
+    rctx.lineWidth = active ? 42 : 30;
+    rctx.lineCap = "round";
+    rctx.globalAlpha = active ? 1 : 0.72;
     rctx.shadowColor = z.color;
-    rctx.shadowBlur = active ? 22 : 0;
+    rctx.shadowBlur = active ? 26 : 0;
     rctx.stroke();
-    rctx.globalAlpha = 1;
-    rctx.shadowBlur = 0;
+  }
+  rctx.shadowBlur = 0;
+  rctx.globalAlpha = 1;
+
+  // zone labels
+  rctx.font = "700 12px system-ui";
+  rctx.textAlign = "center";
+  rctx.textBaseline = "middle";
+  for (const z of zones) {
+    const mid = (z.start + z.end) / 2;
+    rctx.fillStyle = "#05080f";
+    rctx.fillText(z.label, Math.cos(mid) * r, Math.sin(mid) * r + 1);
   }
 
   // orientation marker
   rctx.beginPath();
-  rctx.arc(0, -92, 6, 0, Math.PI * 2);
+  rctx.arc(0, -r, 5, 0, Math.PI * 2);
   rctx.fillStyle = "#ffffff";
   rctx.fill();
 
   rctx.restore();
 
-  // static labels
+  // center labels (do not rotate)
+  rctx.textAlign = "center";
+  rctx.textBaseline = "middle";
+  rctx.fillStyle = "#e8f0ff";
+  rctx.font = "600 12px system-ui";
+  rctx.fillText("TOUCH BAND", cx, cy - 7);
   rctx.fillStyle = "#8fa3c8";
   rctx.font = "11px system-ui";
-  rctx.textAlign = "center";
-  rctx.fillText("palm side", cx, h - 8);
+  rctx.fillText("palm side", cx, cy + 12);
+
+  rctx.fillStyle = "#5d7096";
+  rctx.font = "10px ui-monospace, Consolas, monospace";
+  rctx.fillText("rotates as you move", cx, h - 8);
 }
 
 function drawGesture() {
@@ -593,11 +776,41 @@ function drawGesture() {
 }
 
 // ---------- main loop ----------
+let lastFrame = performance.now();
+let lastStats = 0;
+
 function frame() {
-  if (state.mode === "air" && performance.now() - state.lastMove > 260) {
-    state.velocity.x = 0;
-    state.velocity.y = 0;
-    stateLabel.textContent = "STILL";
+  const now = performance.now();
+  const dt = Math.min(48, Math.max(8, now - lastFrame));
+  lastFrame = now;
+
+  // Exponential approach to the target: ~40 ms time constant.
+  // The target stops instantly, so the cursor never coasts after the mouse stops.
+  const alpha = 1 - Math.exp(-dt / 40);
+  const dx = state.target.x - state.cursor.x;
+  const dy = state.target.y - state.cursor.y;
+  state.cursor.x += dx * alpha;
+  state.cursor.y += dy * alpha;
+  if (Math.abs(dx) + Math.abs(dy) < 0.05) {
+    state.cursor.x = state.target.x;
+    state.cursor.y = state.target.y;
+  }
+
+  if (now - state.lastMove > 120) state.speed *= Math.exp(-dt / 160);
+  if (state.speed < 1) state.speed = 0;
+
+  if (state.mode === "air" && Math.hypot(dx, dy) > 0.3) {
+    state.trail.push({ x: state.cursor.x, y: state.cursor.y });
+    if (state.trail.length > 26) state.trail.shift();
+  } else if (state.trail.length) {
+    state.trail.shift();
+  }
+
+  if (now - lastStats > 100) {
+    lastStats = now;
+    updateStats();
+    stateLabel.textContent =
+      state.mode === "gesture" ? "GESTURE" : now - state.lastMove < 180 ? "MOVING" : "STILL";
   }
 
   drawScreen();
@@ -606,6 +819,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+updateGain(gainInput.value);
 updateStats();
 log("Ring Control Lab ready");
 frame();

@@ -17,7 +17,7 @@ _Add a 20-30 second GIF here: cursor moving, clicking a target, switching mode, 
 ## Features
 
 - **3D hardware explorer** — every proposed component modelled in Three.js: orbit, zoom, exploded view, clickable parts with specs and prototype alternatives.
-- **Virtual air mouse** — mouse movement becomes cursor velocity, with dead zone, smoothing, and still detection.
+- **Virtual air mouse** — mouse movement drives a target position with a dead zone, exponential smoothing, and still detection.
 - **Three touch zones** — left click, right click, drag/lock, with haptic pulses on supported devices.
 - **Mode switching** — Air Mouse and Gesture modes with a visible state machine.
 - **Device switching** — simulated BLE bonding flow across Windows, Android, and Android TV.
@@ -70,13 +70,14 @@ Then visit `http://localhost:8000`.
 
 ### Air mouse
 
-A real ring uses gyro angular velocity, not absolute orientation (magnetometers are unreliable indoors). This prototype maps mouse delta to cursor velocity:
+A real ring uses gyro angular velocity, not absolute orientation (magnetometers are unreliable indoors). This prototype maps mouse delta to a target position, then approaches that target with exponential smoothing:
 
 ```
-mouse delta -> dead zone -> low-pass smoothing -> cursor position -> HID-style relative movement
+mouse delta -> dead zone -> sensitivity gain -> target position
+            -> exponential smoothing (~40 ms) -> cursor position -> HID-style relative movement
 ```
 
-The ring's 3D rotation is derived from the same delta. Still detection zeroes velocity after 260 ms, matching the real firmware's need to reject gyro bias and hand tremor.
+Because the cursor chases a target rather than integrating velocity, it stops when the input stops instead of coasting. Deltas under 0.35 px are ignored so a resting hand cannot drift, and holding `Shift` scales movement down for fine aiming. Sensitivity presets (0.7×, 1×, 1.6×) and a 0.4–2.4× slider map to the gain a real firmware profile would expose. The ring's 3D rotation is derived from the same delta. Still detection switches the label after 180 ms without input, matching the real firmware's need to reject gyro bias and hand tremor.
 
 ### Touch model
 

@@ -1,5 +1,14 @@
 # Devlog
 
+## Day 3 - interaction polish and sensitivity tuning
+
+- Rebuilt the interaction page layout: hero summary, framed virtual screen, clearer ring panel, gesture lab and device switcher.
+- Split page-specific layout into `lab.css` so shared chrome stays in `style.css`.
+- Replaced velocity-only cursor movement with a target + exponential smoothing model: motion stops when the input stops, sub-pixel jitter is ignored, and `Shift` gives fine aiming.
+- Added sensitivity presets and a live gain readout, plus a smoother speed decay.
+- Made the topbar responsive: compact at tablet widths and two rows on phones.
+- Fixed page scrolling being blocked by the scroll simulation outside air-mouse mode.
+
 ## Day 2 - 3D hardware explorer
 
 - Added `hardware.html`, `hardware.css`, `hardware.js`: a Three.js exploded model of the V1 ring concept.
