@@ -6,6 +6,8 @@
 
 **3D hardware explorer:** https://samuelukey.github.io/ring-control-lab/hardware.html
 
+**Build path (real-size parts):** https://samuelukey.github.io/ring-control-lab/build.html
+
 > **What this is:** an interaction prototype plus an interactive 3D breakdown of the hardware concept. It shows how the ring would be controlled and what the V1 electronics would contain, so the design can be reviewed without building it yet.
 >
 > **What this is not:** a hardware simulation, an emulator, or a claim that a real ring has been built. The 3D model is a design render with simplified parts, not CAD. The firmware, RF design, battery, and mechanical work are documented as engineering notes below.
@@ -17,6 +19,7 @@ _Add a 20-30 second GIF here: cursor moving, clicking a target, switching mode, 
 ## Features
 
 - **3D hardware explorer** — every proposed component modelled in Three.js: orbit, zoom, exploded view, clickable parts with specs and prototype alternatives.
+- **Build path page** — the three stages from bench dev boards to a ring-sized PCB, with real package sizes, the smallest practical parts and rules for managing components that are larger than the model.
 - **Virtual air mouse** — mouse movement drives a target position with a dead zone, exponential smoothing, and still detection.
 - **Three touch zones** — left click, right click, drag/lock, with haptic pulses on supported devices.
 - **Mode switching** — Air Mouse and Gesture modes with a visible state machine.
@@ -46,6 +49,12 @@ _Add a 20-30 second GIF here: cursor moving, clicking a target, switching mode, 
 Estimated prototype BOM: **$33.20** in single quantities (excluding assembly, shipping and tools).
 
 **Honesty note:** this is a design render, not CAD and not a built device. Dimensions are targets, parts are simplified for legibility, and the real prototype will differ.
+
+## Build path (real sizes)
+
+`build.html` answers the question the 3D model raises: *how do parts this large ever fit in a ring?* It splits the project into three stages — bench proof with dev boards, a first rigid PCB with solderable packages, and the final WLCSP/rigid-flex ring — and gives the real package size at each stage.
+
+It also covers the parts that are easy to underestimate: the battery and shell dominate the internal volume, a Ø8 mm LRA does not fit comfortably in a 26 mm ring, and a metal shell blocks the 2.4 GHz antenna. The V1 recommendation is a Ø4 × 1.5 mm coin LRA, pogo-pin charging instead of Qi, and letting the nRF52 do capacitive touch.
 
 ## Run locally
 

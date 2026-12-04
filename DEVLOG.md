@@ -1,5 +1,15 @@
 # Devlog
 
+## Day 4 - build path and real component sizes
+
+- Added `build.html` and `build.css`: a three-stage path from bench dev boards to a ring-sized PCB.
+- Documented real package sizes from manufacturer data (nRF52840 WLCSP 3.54 × 3.61 mm, nPM1100 WLCSP 2.08 × 2.08 mm, BMI270 LGA 2.5 × 3.0 mm, MAX17048 WLP 0.9 × 1.7 mm, DRV2605L DSBGA 1.5 × 1.5 mm).
+- Replaced the oversized LRA with the Vybronics VG0415001W-240H Ø4 × 1.5 mm coin LRA, the realistic choice for a 26 mm ring.
+- Explained what actually consumes the internal space: the battery and shell dominate; the PCB and ICs are small.
+- Added eight rules for managing large parts: keep modules off the ring, use a certified module first, hand-solder only what is visible, drop Qi in V1, use the smallest LRA, do touch in the MCU, design the radial stack, and budget 2-3 PCB revisions.
+- Estimated a realistic first-article budget of $60-100 once assembly and a printed shell are included.
+- Added the page to the shared navigation on the interaction and hardware pages.
+
 ## Day 3 - interaction polish and sensitivity tuning
 
 - Rebuilt the interaction page layout: hero summary, framed virtual screen, clearer ring panel, gesture lab and device switcher.
