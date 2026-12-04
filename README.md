@@ -2,7 +2,7 @@
 
 > A browser-based interaction prototype for a universal smart-ring controller.
 
-**Live demo:** _add GitHub Pages link here after deploying_
+**Live demo:** https://samuelukey.github.io/ring-control-lab/
 
 > **What this is:** an interaction prototype. It simulates the control model of a wearable ring in the browser so the gestures, touch layout, and device switching can be tested without hardware.
 >
