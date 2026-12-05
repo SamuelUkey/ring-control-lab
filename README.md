@@ -14,7 +14,7 @@
 
 ## Demo
 
-_Add a 20-30 second GIF here: cursor moving, clicking a target, switching mode, switching device, drawing a gesture._
+file:///C:/Users/Rick/Downloads/WhatsApp%20Video%202026-12-04%20at%2021.07.31.mp4
 
 ## Features
 
