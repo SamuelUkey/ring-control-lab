@@ -12,9 +12,6 @@
 >
 > **What this is not:** a hardware simulation, an emulator, or a claim that a real ring has been built. The 3D model is a design render with simplified parts, not CAD. The firmware, RF design, battery, and mechanical work are documented as engineering notes below.
 
-## Demo
-
-file:///C:/Users/Rick/Downloads/WhatsApp%20Video%202026-12-04%20at%2021.07.31.mp4
 
 ## Features
 
