@@ -1,5 +1,13 @@
 # Devlog
 
+## Day 5 - two hardware models
+
+- Rebuilt the hardware explorer around exactly two lists: the final ring (18 parts) and the Stage 1 bench prototype (12 parts).
+- Split the 3D view into two independent models, each with its own camera, exploded view, lights, grid and BOM total.
+- Completed the final BOM: added the RF window, nPM1100, MAX17048 fuel gauge, antenna matching, 32 MHz crystal, passives and pogo pads; removed the Qi coil and BQ51013B.
+- Built the bench scene from the parts actually ordered for Stage 1: nRF52840 DK, BMI270 and DRV2605L breakouts, breadboard, three TTP223 modules, 500 mAh pouch cell, charger, coin motor, LED stick and wiring.
+- Split the info panel wording so prototype parts show "Bench spec" and "Alternative" instead of ring targets and shortcuts.
+
 ## Day 4 - build path and real component sizes
 
 - Added `build.html` and `build.css`: a three-stage path from bench dev boards to a ring-sized PCB.

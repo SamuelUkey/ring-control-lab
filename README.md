@@ -15,7 +15,7 @@
 
 ## Features
 
-- **3D hardware explorer** — every proposed component modelled in Three.js: orbit, zoom, exploded view, clickable parts with specs and prototype alternatives.
+- **Two 3D hardware models** — the final ring (18 parts) and the Stage 1 bench prototype (12 parts), each with orbit, zoom, exploded view and clickable parts with specs.
 - **Build path page** — the three stages from bench dev boards to a ring-sized PCB, with real package sizes, the smallest practical parts and rules for managing components that are larger than the model.
 - **Virtual air mouse** — mouse movement drives a target position with a dead zone, exponential smoothing, and still detection.
 - **Three touch zones** — left click, right click, drag/lock, with haptic pulses on supported devices.
@@ -25,27 +25,21 @@
 - **Target practice** — four on-screen targets that light up when clicked, with hit counting.
 - **No dependencies** — plain HTML, CSS, and JavaScript for the interaction page. The 3D page loads Three.js from a CDN. No build step.
 
-## Hardware explorer (3D)
+## Hardware explorer (two 3D models)
 
-`hardware.html` is an interactive exploded model of the V1 ring concept. Drag to orbit, scroll to zoom, click any part or list entry to inspect it, and use **Exploded view** to separate the layers.
+`hardware.html` holds two separate models, switched from the left panel. Each is an independent scene with its own camera, exploded view and BOM, so the same electronics can be reviewed at ring scale and at bench scale. Drag to orbit, scroll to zoom, click any part or list entry to inspect it, and use **Exploded view** to separate the layers.
 
-| # | Component | Proposed part | Why |
-|---|---|---|---|
-| 01 | Outer shell | PA12 nylon / titanium | Protection, fit, tactile landmark |
-| 02 | Flex-rigid PCB | 4-layer polyimide | Carries and connects everything |
-| 03 | MCU | Nordic nRF52840 | BLE 5.0 HID, sensor fusion, inference |
-| 04 | IMU | Bosch BMI270 | Angular velocity for the air mouse |
-| 05 | Haptic actuator | LRA + DRV2605L | Click and mode feedback |
-| 06 | Status LED | SK6812 mini | Pairing, charging, mode state |
-| 07 | Touch zones ×3 | Capacitive pads | Left / right click and drag-lock |
-| 08 | Battery | 40 mAh curved LiPo | ~6 h active, 2–3 days standby |
-| 09 | Qi charging | Coil + BQ51013B | Charge with no connector |
-| 10 | BLE antenna | 2.4 GHz chip antenna | Radio link, metal keep-out |
-| 11 | Arm button | Tactile switch | Prevents accidental cursor movement |
+**Final ring — 18 parts, $57.60**
 
-Estimated prototype BOM: **$33.20** in single quantities (excluding assembly, shipping and tools).
+Shell, RF window, flex-rigid PCB, nRF52840 WLCSP, nPM1100, MAX17048 fuel gauge, BMI270, DRV2605L, Ø4 × 1.5 mm LRA, SK6812 LED, three capacitive touch pads, curved 40 mAh cell, 2.4 GHz chip antenna, matching network, 32 MHz crystal, passives, pogo pads and the arm button.
 
-**Honesty note:** this is a design render, not CAD and not a built device. Dimensions are targets, parts are simplified for legibility, and the real prototype will differ.
+**Prototype — 12 parts, $104.20**
+
+Breadboard, nRF52840 DK, BMI270 breakout, DRV2605L breakout, coin ERM motor, WS2812B stick, three TTP223 modules, 500 mAh LiPo pouch, charger board, tact switch, jumper/Qwiic cables and a USB cable.
+
+BOMs are single quantities, excluding assembly, shipping and tools. A realistic first-article budget for the ring is **$60–100** once PCB assembly and a printed shell are included.
+
+**Honesty note:** these are design renders, not CAD and not a built device. Dimensions are targets, the smallest parts are drawn enlarged so they stay visible, and the real prototype will differ.
 
 ## Build path (real sizes)
 
