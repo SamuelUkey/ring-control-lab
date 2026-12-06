@@ -1,5 +1,12 @@
 # Devlog
 
+## Day 6 - two build lists
+
+- Reworked `build.html` to keep exactly two parts lists: the 12-part bench prototype and the 18-part final ring, both matching the 3D explorer with per-part costs.
+- Stage 2 stays a step without its own list; it reuses the final circuit in larger, hand-solderable packages.
+- Expanded the size ladder to cover the full design (status LED, touch + arm, antenna, timing, enclosure) and removed the leftover Qi option.
+- Removed the duplicate ring BOM table; the two lists now carry the costs, and the first-article budget note moved under the stage cards.
+
 ## Day 5 - two hardware models
 
 - Rebuilt the hardware explorer around exactly two lists: the final ring (18 parts) and the Stage 1 bench prototype (12 parts).

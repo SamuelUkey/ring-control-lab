@@ -43,7 +43,7 @@ BOMs are single quantities, excluding assembly, shipping and tools. A realistic 
 
 ## Build path (real sizes)
 
-`build.html` answers the question the 3D model raises: *how do parts this large ever fit in a ring?* It splits the project into three stages — bench proof with dev boards, a first rigid PCB with solderable packages, and the final WLCSP/rigid-flex ring — and gives the real package size at each stage.
+`build.html` answers the question the 3D model raises: *how do parts this large ever fit in a ring?* It splits the project into three stages — bench proof with dev boards, a first rigid PCB with solderable packages, and the final WLCSP/rigid-flex ring — and gives the real package size at each stage. It keeps two part lists, the 12-part bench prototype and the 18-part final ring, with the first PCB explained as the step between them.
 
 It also covers the parts that are easy to underestimate: the battery and shell dominate the internal volume, a Ø8 mm LRA does not fit comfortably in a 26 mm ring, and a metal shell blocks the 2.4 GHz antenna. The V1 recommendation is a Ø4 × 1.5 mm coin LRA, pogo-pin charging instead of Qi, and letting the nRF52 do capacitive touch.
 

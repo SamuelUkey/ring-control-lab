@@ -49,15 +49,23 @@
         </div>
         <h3>Big parts, wires, no size limit</h3>
         <p class="stage-lede">Build the behaviour first. Nothing here goes in the ring.</p>
-        <ul class="stage-list">
-          <li>nRF52840 or ESP32 dev board</li>
-          <li>MPU-6050 / BMI270 breakout</li>
-          <li>DRV2605L haptic breakout</li>
-          <li>Ø8 mm LRA + 500 mAh pouch cell</li>
-          <li>Breadboard, jumper wires, USB power</li>
+        <ul class="stage-list" aria-label="Prototype parts">
+          <li><span class="n">01</span><span>830-point breadboard <span class="pkg">84 × 55 mm</span></span><span class="cost">$6.00</span></li>
+          <li><span class="n">02</span><span>nRF52840 DK <span class="pkg">dev board, 100 × 65 mm</span></span><span class="cost">$45.00</span></li>
+          <li><span class="n">03</span><span>BMI270 IMU breakout <span class="pkg">Qwiic; MPU-6050 works too</span></span><span class="cost">$15.00</span></li>
+          <li><span class="n">04</span><span>DRV2605L haptic breakout <span class="pkg">Adafruit</span></span><span class="cost">$8.00</span></li>
+          <li><span class="n">05</span><span>Coin ERM motor <span class="pkg">Ø10 mm</span></span><span class="cost">$2.00</span></li>
+          <li><span class="n">06</span><span>WS2812B LED stick <span class="pkg">3 pixels</span></span><span class="cost">$4.00</span></li>
+          <li><span class="n">07</span><span>TTP223 touch modules <span class="pkg">×3</span></span><span class="cost">$3.00</span></li>
+          <li><span class="n">08</span><span>LiPo pouch cell <span class="pkg">500 mAh, 3.7 V</span></span><span class="cost">$7.00</span></li>
+          <li><span class="n">09</span><span>USB-C charger board <span class="pkg">TP4056 class</span></span><span class="cost">$5.00</span></li>
+          <li><span class="n">10</span><span>Tact switch <span class="pkg">6 mm, arm/disarm</span></span><span class="cost">$0.20</span></li>
+          <li><span class="n">11</span><span>Jumper + Qwiic cables <span class="pkg">Dupont</span></span><span class="cost">$6.00</span></li>
+          <li><span class="n">12</span><span>USB-C power cable <span class="pkg">5 V, data</span></span><span class="cost">$3.00</span></li>
         </ul>
-        <div class="stage-foot">
-          <span>Footprint</span><strong>~80 × 45 mm</strong>
+        <div class="stage-foot stage-meta">
+          <span>Footprint</span><strong>~200 × 150 mm</strong>
+          <span>Parts total</span><strong>$104.20</strong>
         </div>
         <p class="stage-proves"><b>Proves:</b> BLE HID, gesture model, haptic timing, battery behaviour.</p>
       </article>
@@ -69,13 +77,7 @@
         </div>
         <h3>A module, a rigid PCB, a 3D-printed band</h3>
         <p class="stage-lede">Same circuit, soldered down. Still not the final size.</p>
-        <ul class="stage-list">
-          <li>Fanstel BC832 module (7.8 × 8.8 × 1.3 mm)</li>
-          <li>BMI270 in LGA (2.5 × 3.0 × 0.8 mm)</li>
-          <li>DRV2605L in VSSOP or DSBGA</li>
-          <li>nPM1100 in QFN (4 × 4 mm)</li>
-          <li>0603 / 0805 passives, pogo charge pads</li>
-        </ul>
+        <p class="stage-why">No separate parts list: this stage uses the Stage 3 circuit in larger, hand-solderable packages, built around a 12–14 mm band.</p>
         <div class="stage-foot">
           <span>Band width</span><strong>12–14 mm</strong>
         </div>
@@ -89,19 +91,35 @@
         </div>
         <h3>WLCSP, rigid-flex, factory assembly</h3>
         <p class="stage-lede">This is the version in the 3D explorer. You design it; a PCBA house builds it.</p>
-        <ul class="stage-list">
-          <li>nRF52840 WLCSP (3.54 × 3.61 mm)</li>
-          <li>nPM1100 WLCSP (2.08 × 2.08 mm)</li>
-          <li>MAX17048 fuel gauge WLP (0.9 × 1.7 mm)</li>
-          <li>Ø4 × 1.5 mm coin LRA</li>
-          <li>Curved 40 mAh cell + pogo pads</li>
+        <ul class="stage-list" aria-label="Final ring parts">
+          <li><span class="n">01</span><span>Outer shell <span class="pkg">PA12 nylon / titanium</span></span><span class="cost">$10.00</span></li>
+          <li><span class="n">02</span><span>RF window <span class="pkg">plastic / ceramic insert</span></span><span class="cost">$1.50</span></li>
+          <li><span class="n">03</span><span>Flex-rigid PCB <span class="pkg">4-layer polyimide</span></span><span class="cost">$10.00</span></li>
+          <li><span class="n">04</span><span>nRF52840 MCU <span class="pkg">WLCSP 3.54 × 3.61 mm</span></span><span class="cost">$7.00</span></li>
+          <li><span class="n">05</span><span>nPM1100 PMIC <span class="pkg">WLCSP 2.08 × 2.08 mm</span></span><span class="cost">$3.00</span></li>
+          <li><span class="n">06</span><span>MAX17048 fuel gauge <span class="pkg">WLP 0.9 × 1.7 mm</span></span><span class="cost">$2.00</span></li>
+          <li><span class="n">07</span><span>BMI270 IMU <span class="pkg">LGA 2.5 × 3.0 × 0.8 mm</span></span><span class="cost">$3.00</span></li>
+          <li><span class="n">08</span><span>DRV2605L haptic driver <span class="pkg">DSBGA 1.5 × 1.5 mm</span></span><span class="cost">$3.00</span></li>
+          <li><span class="n">09</span><span>Coin LRA <span class="pkg">VG0415001W-240H, Ø4 × 1.5 mm</span></span><span class="cost">$5.00</span></li>
+          <li><span class="n">10</span><span>Status LED <span class="pkg">SK6812 mini</span></span><span class="cost">$0.40</span></li>
+          <li><span class="n">11</span><span>Touch pads <span class="pkg">×3, copper on flex</span></span><span class="cost">$0.60</span></li>
+          <li><span class="n">12</span><span>Battery <span class="pkg">curved 40 mAh LiPo</span></span><span class="cost">$4.00</span></li>
+          <li><span class="n">13</span><span>BLE antenna <span class="pkg">2.4 GHz chip antenna</span></span><span class="cost">$1.20</span></li>
+          <li><span class="n">14</span><span>Antenna matching <span class="pkg">π network</span></span><span class="cost">$0.30</span></li>
+          <li><span class="n">15</span><span>32 MHz crystal <span class="pkg">±10 ppm, 2.0 × 1.6 mm</span></span><span class="cost">$0.60</span></li>
+          <li><span class="n">16</span><span>Passives <span class="pkg">0201 / 0402 R, C, L</span></span><span class="cost">$5.00</span></li>
+          <li><span class="n">17</span><span>Pogo pads <span class="pkg">2 gold pads + dock pins</span></span><span class="cost">$0.80</span></li>
+          <li><span class="n">18</span><span>Arm button <span class="pkg">side tactile switch</span></span><span class="cost">$0.20</span></li>
         </ul>
-        <div class="stage-foot">
+        <div class="stage-foot stage-meta">
           <span>Band width</span><strong>8 mm target</strong>
+          <span>Parts total</span><strong>$57.60</strong>
         </div>
         <p class="stage-proves"><b>Proves:</b> the product. Expect 2–3 PCB revisions before it closes.</p>
       </article>
     </section>
+
+    <p class="note stage-note">Two lists, not three: Stage 2 reuses the Stage 3 circuit in larger, solderable packages. Costs are single units — assembly, stencil, shipping and the charger dock push a first article to <b>$60–100</b>.</p>
 
     <section class="panel ladder">
       <div class="panel-head">
@@ -119,7 +137,7 @@
           <tbody>
             <tr>
               <td>MCU + radio</td>
-              <td>Dev board ~50 × 25 mm</td>
+              <td>nRF52840 DK, 100 × 65 mm</td>
               <td>BC832 module 7.8 × 8.8 × 1.3</td>
               <td>nRF52840 WLCSP 3.54 × 3.61</td>
             </tr>
@@ -137,12 +155,12 @@
             </tr>
             <tr>
               <td>Haptic motor</td>
-              <td>Ø8 × 3.2 mm LRA</td>
+              <td>Coin ERM, Ø10 mm</td>
               <td>Ø6 × 2.5 mm LRA</td>
-              <td>Ø4 × 1.5 mm coin LRA</td>
+              <td>VG0415001W-240H, Ø4 × 1.5</td>
             </tr>
             <tr>
-              <td>Power / charging</td>
+              <td>Power (PMIC)</td>
               <td>TP4056 module ~25 × 19</td>
               <td>nPM1100 QFN 4 × 4</td>
               <td>nPM1100 WLCSP 2.08 × 2.08</td>
@@ -160,15 +178,45 @@
               <td>Curved 40 mAh, ~25 × 6 × 1.8</td>
             </tr>
             <tr>
-              <td>Charging</td>
+              <td>Charge interface</td>
               <td>USB-C breakout</td>
               <td>2 pogo pads</td>
-              <td>2 pogo pads <em>or</em> custom Qi coil</td>
+              <td>2 pogo pads + magnetic dock</td>
+            </tr>
+            <tr>
+              <td>Status LED</td>
+              <td>WS2812B stick</td>
+              <td>SK6812 mini</td>
+              <td>SK6812 mini</td>
+            </tr>
+            <tr>
+              <td>Touch + arm</td>
+              <td>3 × TTP223 + 6 mm tact</td>
+              <td>Copper pads + tact switch</td>
+              <td>Pads on flex + side switch</td>
+            </tr>
+            <tr>
+              <td>Antenna / RF</td>
+              <td>PCB trace on dev board</td>
+              <td>Antenna on BC832 module</td>
+              <td>Chip antenna + π match</td>
+            </tr>
+            <tr>
+              <td>Timing</td>
+              <td>On dev board</td>
+              <td>On BC832 module</td>
+              <td>32 MHz crystal 2.0 × 1.6</td>
+            </tr>
+            <tr>
+              <td>Enclosure</td>
+              <td>None, bare boards</td>
+              <td>3D-printed band, 12–14 mm</td>
+              <td>PA12 / Ti shell + RF window, 8 mm</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="note">Dimensions are package body sizes from manufacturer datasheets, not breakout boards. Breakout sizes are approximate.</p>
+      <p class="note">Final-column dimensions are package bodies from manufacturer datasheets. Bench and first-PCB sizes are approximate.</p>
     </section>
 
     <section class="panel budget">
@@ -268,36 +316,6 @@
           <p>The first ring PCB will be wrong. That's normal. Use 4-layer rigid-flex, 0.1 mm polyimide, ENIG, and keep test pads accessible on revision one.</p>
         </article>
       </div>
-    </section>
-
-    <section class="panel bom">
-      <div class="panel-head">
-        <div>
-          <h2>V1 ring BOM — real packages</h2>
-          <p>The minimum set that actually makes a controller ring. Costs are single-unit estimates.</p>
-        </div>
-        <span class="tag">~$48 FIRST ARTICLE</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Part</th><th>Package / size</th><th>Role</th><th>Est.</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>nRF52840</td><td>WLCSP 3.54 × 3.61 mm</td><td>BLE 5, HID, sensor fusion</td><td>$7</td></tr>
-            <tr><td>nPM1100</td><td>WLCSP 2.08 × 2.08 mm</td><td>Charger + buck regulator</td><td>$3</td></tr>
-            <tr><td>BMI270</td><td>LGA 2.5 × 3.0 × 0.8 mm</td><td>Gyro / accelerometer</td><td>$3</td></tr>
-            <tr><td>DRV2605L</td><td>DSBGA 1.5 × 1.5 mm</td><td>LRA driver + effects</td><td>$3</td></tr>
-            <tr><td>VG0415001W-240H</td><td>Ø4 × 1.5 mm coin LRA</td><td>Click / mode haptics</td><td>$5</td></tr>
-            <tr><td>MAX17048</td><td>WLP 0.9 × 1.7 mm</td><td>Fuel gauge</td><td>$2</td></tr>
-            <tr><td>Curved LiPo</td><td>~25 × 6 × 1.8 mm, 40 mAh</td><td>Power</td><td>$4</td></tr>
-            <tr><td>Rigid-flex PCB</td><td>4-layer, 0.1 mm polyimide</td><td>Carries everything</td><td>$10</td></tr>
-            <tr><td>Shell + RF window</td><td>PA12 / titanium + plastic window</td><td>Fit, protection, RF</td><td>$10</td></tr>
-            <tr><td>Passives, antenna, pads</td><td>0201 / 0402, chip antenna, pogo</td><td>Support</td><td>$5</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">Excludes assembly, stencil, shipping and the charger dock. A realistic first-article budget is <b>$60–100</b> once PCB assembly and a printed shell are included.</p>
     </section>
 
     <section class="panel callout">
