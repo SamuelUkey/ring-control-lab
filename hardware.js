@@ -300,8 +300,12 @@ const stageModelEl = document.getElementById("stage-model");
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  // Three.js may log context errors without throwing; detect that case.
+  if (!renderer.getContext()) {
+    throw new Error("WebGL context unavailable");
+  }
 } catch (err) {
-  viewport.innerHTML = '<p class="gl-error">WebGL is not available in this browser, so the 3D view cannot start. The component list on the left still describes every part.</p>';
+  viewport.innerHTML = '<p class="gl-error">WebGL is not available in this browser, so the 3D view cannot start. The component list on the left still describes every part. Try a desktop browser with hardware acceleration enabled.</p>';
   throw err;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

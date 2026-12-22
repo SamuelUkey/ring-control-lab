@@ -8,6 +8,8 @@
 
 **Build path (real-size parts):** https://samuelukey.github.io/ring-control-lab/build.html
 
+**PCB design (V1 reference layout):** https://samuelukey.github.io/ring-control-lab/pcb.html
+
 > **What this is:** an interaction prototype plus an interactive 3D breakdown of the hardware concept. It shows how the ring would be controlled and what the V1 electronics would contain, so the design can be reviewed without building it yet.
 >
 > **What this is not:** a hardware simulation, an emulator, or a claim that a real ring has been built. The 3D model is a design render with simplified parts, not CAD. The firmware, RF design, battery, and mechanical work are documented as engineering notes below.
@@ -46,6 +48,19 @@ BOMs are single quantities, excluding assembly, shipping and tools. A realistic 
 `build.html` answers the question the 3D model raises: *how do parts this large ever fit in a ring?* It splits the project into three stages — bench proof with dev boards, a first rigid PCB with solderable packages, and the final WLCSP/rigid-flex ring — and gives the real package size at each stage. It keeps two part lists, the 12-part bench prototype and the 18-part final ring, with the first PCB explained as the step between them.
 
 It also covers the parts that are easy to underestimate: the battery and shell dominate the internal volume, a Ø8 mm LRA does not fit comfortably in a 26 mm ring, and a metal shell blocks the 2.4 GHz antenna. The V1 recommendation is a Ø4 × 1.5 mm coin LRA, pogo-pin charging instead of Qi, and letting the nRF52 do capacitive touch.
+
+## PCB design (V1 reference)
+
+`pcb.html` is a reference PCB design for the ring: a 4-layer rigid-flex board shown as an **unfolded 48 × 6.2 mm strip** (the way it is fabricated before bending into the band).
+
+It includes:
+- **Interactive board layout** — component placement on rigid islands / flex bridges, with placement, power-net, RF/antenna and stackup views.
+- **Schematic blocks** — power/charging (nPM1100 + MAX17048), nRF52840 MCU/radio, BMI270 IMU, DRV2605L haptic, touch pads, LED and arm button.
+- **PCB BOM** — core parts, packages and rough single-qty estimates.
+- **Design rules** — stackup, antenna keep-out, power integrity, SWD test pads, touch-pad layout and DFM notes.
+
+> This is a reference design for review/planning, not a fab-ready release. Before fabrication: run ERC/DRC in KiCad/Altium, verify against the nRF52840 reference layout, simulate the antenna match, and confirm mechanical fit in CAD.
+
 
 ## Run locally
 

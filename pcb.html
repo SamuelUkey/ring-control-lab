@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PCB Design — Ring Control Lab</title>
+  <meta name="description" content="V1 rigid-flex PCB design for the smart ring: unfolded board layout, schematic blocks, component placement, net list, design rules and manufacturing notes." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="pcb.css" />
+</head>
+<body class="pcb-page">
+  <header class="topbar">
+    <a class="brand brand-link" href="./index.html">
+      <div class="logo">◉</div>
+      <div>
+        <h1>Ring Control Lab</h1>
+        <p>PCB design · V1 rigid-flex board for the 8 mm smart ring</p>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="./index.html">Interaction</a>
+      <a href="./hardware.html">Hardware 3D</a>
+      <a href="./build.html">Build path</a>
+      <a href="./pcb.html" class="active">PCB design</a>
+    </nav>
+    <div class="pills">
+      <span class="pill">V1 reference · 4-layer rigid-flex</span>
+    </div>
+  </header>
+
+  <main class="pcb">
+    <section class="pcb-hero panel">
+      <div class="hero-copy">
+        <span class="tag">PCB DESIGN · V1 REFERENCE</span>
+        <h2>A ring-sized board, designed as an unfolded strip.</h2>
+        <p>This is the reference PCB layout for the V1 smart ring: a 4-layer rigid-flex board that wraps inside an 8 mm band. The drawing shows the board <b>unfolded flat</b> — the way it is actually designed and fabricated before it is bent into the ring. Dimensions, keep-outs and package choices are driven by the 20 mm inner diameter constraint.</p>
+      </div>
+      <div class="hero-facts">
+        <div><span>Board</span><strong>48 × 6.2 mm</strong></div>
+        <div><span>Stackup</span><strong>4-layer flex-rigid</strong></div>
+        <div><span>Components</span><strong>~32 parts</strong></div>
+        <div><span>Target band</span><strong>8 mm wide</strong></div>
+      </div>
+    </section>
+
+    <div class="pcb-workspace">
+      <section class="panel board-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Board layout (unfolded)</h2>
+            <p>Click a component to inspect it. The board bends into a ring along the arc direction.</p>
+          </div>
+          <div class="head-tools">
+            <span class="tag" id="layer-tag">TOP VIEW</span>
+          </div>
+        </div>
+
+        <div class="board-toolbar">
+          <button class="tool-btn active" data-layer="placement" aria-pressed="true">Placement</button>
+          <button class="tool-btn" data-layer="power" aria-pressed="false">Power nets</button>
+          <button class="tool-btn" data-layer="rf" aria-pressed="false">RF / antenna</button>
+          <button class="tool-btn" data-layer="stackup" aria-pressed="false">Stackup</button>
+          <span class="toolbar-spacer"></span>
+          <button class="tool-btn" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button class="tool-btn" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button class="tool-btn" id="zoom-reset" type="button">Reset view</button>
+          <span class="zoom-label" id="zoom-label">100%</span>
+        </div>
+
+        <div class="board-viewport" id="board-viewport">
+          <svg id="board-svg" viewBox="0 0 1100 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Unfolded ring PCB layout showing component placement">
+            <defs>
+              <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#16243d" stroke-width="0.8"/>
+              </pattern>
+              <pattern id="gridFine" width="5" height="5" patternUnits="userSpaceOnUse">
+                <path d="M 5 0 L 0 0 0 5" fill="none" stroke="#101b30" stroke-width="0.4"/>
+              </pattern>
+              <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#6ea8ff"/></marker>
+            </defs>
+            <rect width="1100" height="420" fill="#08101f"/>
+            <rect width="1100" height="420" fill="url(#gridFine)"/>
+            <rect width="1100" height="420" fill="url(#grid)"/>
+            <g id="board-root" transform="translate(70,70)"></g>
+          </svg>
+        </div>
+
+        <div class="board-legend" id="board-legend">
+          <span><i style="background:#1f6b45"></i>Rigid island (FR4)</span>
+          <span><i style="background:#2a7a52"></i>Flex section (polyimide)</span>
+          <span><i style="background:#c47a2c"></i>Keep-out / RF window</span>
+          <span><i style="background:#5aa9ff"></i>Component</span>
+          <span><i style="background:#e0a94f"></i>Touch pad</span>
+          <span><i style="background:#9aa7bd"></i>Test / mech pad</span>
+        </div>
+
+        <div class="board-notes">
+          <div class="note-card">
+            <strong>Unfolded length</strong>
+            <span>48 mm usable + 4 mm antenna keep-out end = 52 mm total strip. Wraps ~300° inside a 20 mm ID ring (circumference 62.8 mm), leaving a gap for the RF window and assembly.</span>
+          </div>
+          <div class="note-card">
+            <strong>Bend rule</strong>
+            <span>Flex region uses 2 layers only (no vias in dynamic bend), min bend radius 1.5 mm, polyimide 25 µm. Rigid islands carry components and vias; stiffener under battery pads.</span>
+          </div>
+          <div class="note-card">
+            <strong>Assembly order</strong>
+            <span>SMT on rigid islands → reflow → battery/LRA hand solder to pads → flex fold into 3D-printed shell → pogo pads aligned to charge cradle.</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel inspect-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Component detail</h2>
+            <p id="inspect-sub">Selected part</p>
+          </div>
+          <span class="tag" id="inspect-ref">U1</span>
+        </div>
+        <div id="inspect-body" class="inspect-body"></div>
+      </aside>
+    </div>
+
+    <div class="pcb-lower">
+      <section class="panel schematic-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Schematic blocks</h2>
+            <p>Functional blocks and signal flow. Not a full EDA schematic — a reviewable design map.</p>
+          </div>
+          <span class="tag">SYSTEM SCHEMATIC</span>
+        </div>
+        <div class="schematic-viewport">
+          <svg id="schematic-svg" viewBox="0 0 1120 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block schematic of the ring PCB">
+            <defs>
+              <marker id="arr2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#6ea8ff"/></marker>
+              <marker id="arrG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#63d39a"/></marker>
+              <marker id="arrO" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#e0a94f"/></marker>
+            </defs>
+            <rect width="1120" height="520" fill="#08101f" rx="0"/>
+            <g id="sch-root"></g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel bom-panel">
+        <div class="panel-head">
+          <div>
+            <h2>PCB BOM (V1 reference)</h2>
+            <p>Core components for the ring PCB. Prices are rough single-qty estimates.</p>
+          </div>
+          <span class="tag" id="bom-count">0 parts</span>
+        </div>
+        <div class="table-wrap">
+          <table class="bom-table">
+            <thead>
+              <tr><th>Ref</th><th>Part</th><th>Value / package</th><th>Function</th><th>Est.</th></tr>
+            </thead>
+            <tbody id="bom-body"></tbody>
+          </table>
+        </div>
+        <div class="bom-total">
+          <span>PCB parts (excl. battery/shell/assembly)</span>
+          <strong id="bom-total">$0</strong>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel rules-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Design rules & manufacturing notes</h2>
+          <p>The constraints that make a ring PCB different from a normal dev board.</p>
+        </div>
+        <span class="tag">DFM / DRC</span>
+      </div>
+      <div class="rules-grid">
+        <div class="rule">
+          <h3>Stackup</h3>
+          <ul>
+            <li><b>4-layer rigid-flex.</b> L1 signal/components, L2 GND, L3 power/signal, L4 signal/touch pads.</li>
+            <li>Rigid islands: FR4 0.4 mm. Flex: polyimide 25 µm base, 2-layer in bend zone.</li>
+            <li>Total rigid thickness ~0.8 mm. Keep tallest component &lt; 1.2 mm on inner side.</li>
+            <li>Stiffener (FR4/PI) under battery contact pads and pogo pads.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>RF / antenna</h3>
+          <ul>
+            <li>2.4 GHz chip antenna at board end, facing the plastic/ceramic RF window.</li>
+            <li><b>No copper, no ground pour, no battery</b> under/around antenna keep-out (min 3 mm).</li>
+            <li>50 Ω feed: controlled-impedance microstrip, pi-match (2 caps + 1 inductor) placed at antenna.</li>
+            <li>Solid ground plane on L2 under the radio matching network; via fence along feed line.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>Power integrity</h3>
+          <ul>
+            <li>Separate VBAT (battery), VSYS (PMIC output), and VDD (1.8 V regulated) domains.</li>
+            <li>Decoupling at every IC power pin: 100 nF within 2 mm, plus 4.7–10 µF bulk per rail.</li>
+            <li>Star ground at PMIC thermal pad; no high-current return under IMU or antenna.</li>
+            <li>Battery pads sized for 500 mA peak; LRA return isolated from analog reference.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>MCU / sensors</h3>
+          <ul>
+            <li>nRF52840: 32 MHz crystal close to XC pins, 32.768 kHz near XL pins, guarded ground.</li>
+            <li>BMI270 on SPI (or I2C) with short traces; keep away from LRA magnetic field and DC-DC switching.</li>
+            <li>SWDIO/SWCLK/RESET/VDD/GND exposed as 5 pogo test pads (1.0 mm pitch) on inner side.</li>
+            <li>GPIO reserve: 2 spare pads for future sensor or debug UART.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>Touch & mechanical</h3>
+          <ul>
+            <li>3 touch pads on flex L4, palm-side, 6 × 3 mm each, 1.5 mm gap, hatched ground opposite side.</li>
+            <li>Guard ring around each touch pad driven by MCU shield pin (or ground for simple self-cap).</li>
+            <li>Tactile arm button on board edge; mechanical notch in shell for actuation.</li>
+            <li>Board outline follows ring arc; 0.3 mm clearance to shell wall, 0.2 mm edge-to-copper.</li>
+          </ul>
+        </div>
+        <div class="rule">
+          <h3>Manufacturing</h3>
+          <ul>
+            <li>Min trace/space 0.1/0.1 mm (4/4 mil) on flex; 0.15/0.15 mm preferred on rigid.</li>
+            <li>Microvias 0.2 mm drill in rigid islands only; no vias in bend zone.</li>
+            <li>ENIG finish for touch pads and pogo pads. Solder mask dam between fine-pitch pads.</li>
+            <li>PCBA by factory (WLCSP/QFN). First bring-up: power rails → SWD → BLE beacon → IMU → haptic.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="rules-footer">This is a reference design for review and planning, not a fab-ready release. Before fabrication: run ERC/DRC in KiCad/Altium, verify nRF52840 reference layout, simulate antenna match, and confirm battery/LRA mechanical fit in CAD.</p>
+    </section>
+  </main>
+
+  <script src="./pcb.js"></script>
+</body>
+</html>
